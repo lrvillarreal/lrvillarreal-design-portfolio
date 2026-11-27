@@ -67,19 +67,29 @@ button:focus-visible {
   line-height: 1;
 }
 .logo span,
-.headline-line.accent {
-  color: var(--orange);
+.cube-line { color: var(--orange); }
+.cut-mask, .cut-line, .cube-line { display: block; }
+.cut-mask { overflow: clip; overflow-clip-margin: .04em; }
+.cube-line { white-space: pre; }
+.letter-box, .front-face { display: inline-block; }
+.letter-box { position: relative; }
+.side-face { display: none; }
+.swap-mask { display: inline-flex; overflow: hidden; line-height: 1.4; vertical-align: middle; white-space: pre; }
+.swap-glyph { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .cut-line { animation: cut-up 330ms cubic-bezier(.22,.72,.25,1) backwards; }
+  .letter-box { transform-style: preserve-3d; transform: translateZ(-.5lh); animation: block-turn 300ms ease-in-out backwards; }
+  .front-face { transform: translateZ(.5lh); backface-visibility: hidden; }
+  .side-face { display: block; position: absolute; inset: 0; transform: rotateX(-90deg) translateZ(.5lh); backface-visibility: hidden; }
+  .swap-glyph { transition: transform 180ms ease-out; }
+  .swap-glyph::after { content: attr(data-copy); position: absolute; top: 100%; left: 0; }
+  nav a:focus-visible .swap-glyph { transform: translateY(-100%); }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover .swap-glyph { transform: translateY(-100%); }
+  }
 }
-.headline-line {
-  display: block;
-  animation: headline-in 320ms ease-out backwards;
-}
-.headline-line:nth-child(2) { animation-delay: 55ms; }
-.headline-line:nth-child(3) { animation-delay: 110ms; }
-@keyframes headline-in {
-  from { opacity: .8; transform: translateY(5px); }
-  to { opacity: 1; transform: none; }
-}
+@keyframes cut-up { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes block-turn { from { transform: translateZ(-.5lh) rotateX(90deg); opacity: 0; } 20% { opacity: 1; } to { transform: translateZ(-.5lh) rotateX(0); } }
 nav {
   display: flex;
   gap: 35px;
@@ -118,8 +128,6 @@ nav a[aria-current]::after {
   z-index: 1;
 }
 .eyebrow,
-.art-label,
-figcaption,
 .legend,
 .anchor-section small {
   font: 600 11px/1.4 var(--mono);
@@ -193,15 +201,13 @@ h1 {
   aspect-ratio: 1/1;
   width: 103%;
   margin-left: -1.5%;
-  background-image: radial-gradient(#888b892c 0.7px, transparent 1px);
-  background-size: 12px 12px;
 }
 .scene {
   position: absolute;
   inset: 0;
   mask-image:
-    linear-gradient(to right, transparent, #000 9%, #000 94%, transparent),
-    linear-gradient(to bottom, transparent, #000 16%, #000 89%, transparent);
+    linear-gradient(to right, transparent, #0004 4%, #000c 11%, #000 17%, #000 83%, #000c 90%, #0004 97%, transparent),
+    linear-gradient(to bottom, transparent, #0009 10%, #000 19%, #000 83%, #0009 93%, transparent);
   mask-composite: intersect;
 }
 .scene img,
@@ -248,77 +254,6 @@ h1 {
   filter: drop-shadow(0 0 5px #a2ffdf);
   animation: pulse 4s 3s ease-in-out infinite alternate;
 }
-.art-label,
-figcaption {
-  position: absolute;
-  font-size: 9px;
-  color: #cecfca;
-  letter-spacing: 0.15em;
-}
-.art-label {
-  right: 16px;
-  top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.signal {
-  height: 5px;
-  width: 5px;
-  background: #a6d4bd;
-  border-radius: 50%;
-}
-figcaption {
-  left: 15px;
-  bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-figcaption b {
-  color: var(--orange);
-}
-figcaption span {
-  color: #868987;
-}
-.registration {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  color: #9a9d9d;
-}
-.registration:before,
-.registration:after {
-  content: "";
-  position: absolute;
-  background: currentColor;
-}
-.registration:before {
-  width: 11px;
-  height: 1px;
-  top: 5px;
-}
-.registration:after {
-  width: 1px;
-  height: 11px;
-  left: 5px;
-}
-.tl,
-.bl {
-  left: -5px;
-}
-.tr,
-.br {
-  right: -5px;
-}
-.tl,
-.tr {
-  top: -5px;
-}
-.bl,
-.br {
-  bottom: -5px;
-}
 .legend {
   min-height: 82px;
   display: flex;
@@ -330,19 +265,16 @@ figcaption span {
 }
 .disciplines {
   display: flex;
-  gap: clamp(20px, 4vw, 72px);
+  align-items: center;
+  color: var(--muted);
+  gap: clamp(12px, 2vw, 34px);
 }
 .disciplines span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.disciplines b {
-  font-weight: 400;
-  color: var(--orange);
-  font-size: 9px;
-  letter-spacing: 0.02em;
-}
+.disciplines i { font-style: normal; color: #858686; }
 .legend a {
   color: var(--muted);
   display: flex;
@@ -455,7 +387,7 @@ h2 {
     font-size: 10px;
   }
   h1 {
-    font-size: clamp(39px, 9.8vw, 67px);
+    font-size: clamp(32px, 10.4vw, 67px);
   }
   .summary {
     font-size: 16px;

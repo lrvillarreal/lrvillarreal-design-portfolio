@@ -17,9 +17,17 @@ export default function Home() {
                 Luis Villarreal
               </p>
               <h1>
-                <span className="headline-line">Building ideas.</span>{" "}
-                <span className="headline-line">Solving problems.</span>{" "}
-                <span className="headline-line accent">With AI.</span>
+                <span className="sr-only">Building ideas. Solving problems. With AI.</span>
+                <span aria-hidden="true">
+                  {["Building ideas.", "Solving problems."].map((line, index) => (
+                    <span className="cut-mask" key={line}><span className="cut-line" style={{ animationDelay: `${index * 100}ms` }}>{line}</span></span>
+                  ))}
+                  <span className="cube-line">{Array.from("With AI.", (letter, index) => (
+                    <span className="letter-box" key={index} style={{ animationDelay: `${430 + index * 16}ms` }}>
+                      <span className="front-face">{letter}</span><span className="side-face">{letter}</span>
+                    </span>
+                  ))}</span>
+                </span>
               </h1>
               <p className="summary">
                 Engineering experience. Creative thinking.
@@ -39,17 +47,12 @@ export default function Home() {
           </div>
           <div className="legend shell">
             <div className="disciplines">
-              {["Engineering", "Data", "Intelligent applications"].map(
-                (label, i) => (
-                  <span key={label}>
-                    <b>0{i + 1}</b>
-                    {label}
-                  </span>
-                ),
-              )}
+              <span>Engineering</span><i aria-hidden="true">/</i>
+              <span>Data</span><i aria-hidden="true">/</i>
+              <span>Intelligent Applications</span>
             </div>
             <a href="#projects" aria-label="Scroll to Projects">
-              Scroll <span aria-hidden="true">↓</span>
+              <span aria-hidden="true">↓</span>
             </a>
           </div>
         </section>

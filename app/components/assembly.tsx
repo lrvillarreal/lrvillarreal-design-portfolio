@@ -32,18 +32,6 @@ export default function Assembly() {
           ))}
         </svg>
       </div>
-      <div className="art-label">
-        <span className="signal" />
-        Assembly study
-      </div>
-      <span className="registration tl" />
-      <span className="registration tr" />
-      <span className="registration bl" />
-      <span className="registration br" />
-      <figcaption>
-        <b>FIG. 01</b>
-        <span>/</span>The Builder
-      </figcaption>
     </figure>
   );
 }

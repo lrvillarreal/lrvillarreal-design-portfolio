@@ -61,7 +61,10 @@ export default function Navigation() {
             aria-current={active === id ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
-            {label}
+            <span className="sr-only">{label}</span>
+            <span className="swap-mask" aria-hidden="true">{Array.from(label, (letter, index) => (
+              <span className="swap-glyph" data-copy={letter} key={index} style={{ transitionDelay: `${index * 12}ms` }}>{letter}</span>
+            ))}</span>
           </a>
         ))}
       </nav>
