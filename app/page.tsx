@@ -1,3 +1,4 @@
+import { Wave } from "./components/lettering";
 import Navigation from "./components/navigation";
 import Assembly from "./components/assembly";
 
@@ -19,11 +20,10 @@ export default function Home() {
               <h1>
                 <span className="sr-only">Building ideas. Solving problems. With AI.</span>
                 <span aria-hidden="true">
-                  {["Building ideas.", "Solving problems."].map((line, index) => (
-                    <span className="cut-mask" key={line}><span className="cut-line" style={{ animationDelay: `${index * 100}ms` }}>{line}</span></span>
-                  ))}
+                  <Wave text="Building ideas." delay={0.5} />
+                  <Wave text="Solving problems." delay={1.45} />
                   <span className="cube-line">{Array.from("With AI.", (letter, index) => (
-                    <span className="letter-box" key={index} style={{ animationDelay: `${430 + index * 16}ms` }}>
+                    <span className="letter-box" key={index} style={{ animationDelay: `${2400 + index * 24}ms` }}>
                       <span className="front-face">{letter}</span><span className="side-face">{letter}</span>
                     </span>
                   ))}</span>
