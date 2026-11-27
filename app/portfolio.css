@@ -234,11 +234,12 @@ h1 {
   height: 100%;
   inset: 0;
 }
-.cap {
-  animation: insert 0.8s 0.2s both;
-}
-.cone {
-  animation: insert 0.85s 0.66s both;
+@media (prefers-reduced-motion:no-preference) {
+  .scene[data-assembled=false] :is([data-piece=cap],[data-piece=cone]) { opacity:0; }
+  .scene[data-ready=true][data-assembled=false] :is([data-piece=cap],[data-piece=cone]) { animation: insert .8s .18s cubic-bezier(.35,.08,.57,1) both; animation-play-state:var(--motion-state,paused); }
+  .scene[data-ready=true][data-assembled=false] [data-piece=cone] { animation-duration:.86s; animation-delay:.72s; }
+  .scene .castle-network { animation: network-on .42s ease-out both; animation-play-state:var(--motion-state,paused); }
+  @keyframes network-on { from {opacity:0} to {opacity:1} }
 }
 .arm {
   transform-origin: 39.5% 43.5%;
@@ -319,7 +320,7 @@ h2 {
 }
 @keyframes insert {
   from {
-    transform: translateY(-8%);
+    transform: translateY(-16%);
     opacity: 0;
   }
   22% {

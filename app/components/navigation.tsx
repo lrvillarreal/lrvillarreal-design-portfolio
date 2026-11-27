@@ -1,5 +1,5 @@
 "use client";
-import { Wave } from "./lettering";
+import { SignalText } from "./lettering";
 import { useState, useRef, useEffect } from "react";
 const items = [
   ["home", "Home"],
@@ -31,7 +31,7 @@ export default function Navigation() {
       }}
     >
       <a className="logo" href="#home" aria-label="Luis Villarreal, home">
-        <Wave text="LV" delay={6.2} /><span className="logo-dot">.</span>
+        <SignalText text="LV" variant="monogram" /><span className="logo-dot">.</span>
       </a>
       <button
         type="button"
