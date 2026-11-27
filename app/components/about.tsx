@@ -10,10 +10,15 @@ const focusAreas = [
 ];
 
 function FocusAreas() {
-  return <div className={styles.focus}><h4 className={styles.label}>Areas of focus</h4><ul>{focusAreas.map(([title, description, path]) => <li key={title}>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
-    <div><strong>{title}</strong><p>{description}</p></div>
-  </li>)}</ul></div>;
+  return <section className={styles.focus} aria-labelledby="focus-title">
+    <header><span className={styles.label}>Fig. 02 / System diagram</span><h3 id="focus-title">Areas of focus</h3></header>
+    <ol>{focusAreas.map(([title, description, path], index) => <li key={title}>
+      <div className={styles.terminal} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        {index === 2 ? <><path d="m4 6 8 6-8 6m8-6 7-7m-7 7 7 7"/>{[[4,6],[4,18],[12,12],[19,5],[19,19]].map(([cx,cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor"/>)}</> : <path d={path}/>}
+      </svg></div>
+      <div><span className={styles.stage}>0{index + 1} / {['Physical systems', 'Decision data', 'AI models'][index]}</span><h4>{title}</h4><p>{description}</p></div>
+    </li>)}</ol>
+  </section>;
 }
 
 export default function About() {
@@ -42,9 +47,9 @@ export default function About() {
           <p>I enjoy understanding how systems work, connecting information, and turning complex problems into <mark>practical solutions</mark>. My focus is growing toward intelligent applications that bring together <mark>engineering, data, and AI</mark>.</p>
           <p>Outside of work, I’m drawn to puzzles, construction sets, and video games—the same curiosity and creative thinking I bring to my projects.</p>
         </div>
-        <FocusAreas />
       </div>
     </div>
+    <FocusAreas />
     <div className={styles.tools}><h3>Tools I work with and explore</h3><ul>{['SAP','Excel','Power BI','Python','SQL','React','Next.js'].map(tool => <li key={tool}>{tool}</li>)}</ul></div>
   </section>;
 }
