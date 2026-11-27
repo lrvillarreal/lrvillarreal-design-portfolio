@@ -241,9 +241,12 @@ h1 {
   .scene .castle-network { animation: network-on .42s ease-out both; animation-play-state:var(--motion-state,paused); }
   @keyframes network-on { from {opacity:0} to {opacity:1} }
 }
-.arm {
-  transform-origin: 39.5% 43.5%;
-  animation: place 1s 1.4s both;
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-ready=true] [data-piece=arm] {
+    transform-origin: 39.5% 43.5%;
+    animation: place 1.1s .42s cubic-bezier(.32,0,.22,1) both;
+    animation-play-state: var(--motion-state, paused);
+  }
 }
 .network {
   stroke: #a7edda;
@@ -333,10 +336,10 @@ h2 {
 }
 @keyframes place {
   from {
-    transform: rotate(-11deg);
+    transform: rotate(-3deg);
   }
   to {
-    transform: rotate(6deg);
+    transform: rotate(5deg);
   }
 }
 @keyframes light {
@@ -447,8 +450,5 @@ h2 {
   *:after {
     animation: none !important;
     transition: none !important;
-  }
-  .arm {
-    transform: rotate(6deg);
   }
 }

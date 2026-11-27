@@ -5,8 +5,8 @@
  .line::after { content:attr(data-ink); position:absolute; inset:0; pointer-events:none; color:transparent; background-clip:text; -webkit-background-clip:text; }
  .headline::after { background-image:radial-gradient(ellipse 1.8em 1.15em at var(--spot,50%) 52%, #ff985e 4%, #ffd1a5 41%, transparent 96%); opacity:0; transition:opacity .18s ease; }
  .headline[data-lit=true]::after { opacity:1; }
- .accent::after,.monogram::after { background-image:linear-gradient(108deg,transparent 38%,#ffd4a4 47%,#fff7da 50%,#ffa066 54%,transparent 62%); background-size:330% 100%; background-repeat:no-repeat; animation:glint 10.8s linear infinite; animation-play-state:var(--motion-state,paused); }
- .monogram::after { animation-delay:4.6s; }
- @keyframes glint { 0% {background-position:105% 0} 16%,100% {background-position:-5% 0} }
+ .accent::after,.monogram::after { background-image:linear-gradient(108deg,transparent 38%,#ffd4a4 47%,#fff7da 50%,#ffa066 54%,transparent 62%); background-size:330% 100%; background-repeat:no-repeat; animation:glint 4s linear infinite; animation-play-state:var(--motion-state,paused); }
+ .monogram::after { animation-delay:2s; background-position:105% 0; }
+ @keyframes glint { 0% {background-position:105% 0} 29%,100% {background-position:-5% 0} }
 }
 @media(forced-colors:active){.line::after{display:none}}
