@@ -1,17 +1,37 @@
-// Coordinates use the original illustration's 1024-unit viewBox, so beam speed scales with the artwork.
-const points=[[634,234],[490,256],[466,193],[509,146],[591,164],[632,105],[713,127],[772,105],[841,158],[813,226],[762,281],[686,272]];
-const ring=[0,1,2,3,4,5,6,7,8,9,10,11,0];
-const links=[...ring.slice(1).map((end,i)=>[ring[i],end]),[0,4],[0,6],[0,9],[1,4],[4,6],[6,8],[6,9],[9,11]];
-const paths=links.map(([a,b],i)=>{const [x,y]=points[a],[u,v]=points[b];return `M${x} ${y} `+(i%3===1?`Q${(x+u)/2+7} ${(y+v)/2-8} ${u} ${v}`:`L${u} ${v}`)});
-export const speed=(61+Math.hypot(95,49)+Math.hypot(55,28)+213)*1.06/(7*.43);
-export function Network(){return <svg className="castle-network" viewBox="0 0 1024 1024" aria-hidden="true"><g className="connections">{paths.map((d,i)=><path key={i} d={d}/>)}</g><circle className="hub-ring" cx={634} cy={234} r={13}/><g className="nodes">{points.map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r={i===0?5.5:2.8+i%3*.5}/>)}</g><path className="travel" d={paths.slice(0,12).map((d,i)=>i?d.replace(/^M[\d ]+ (?=[QL])/,''):d).join(' ')}/></svg>}
-export function networkDriver(svg:SVGSVGElement){
-  const edges=[...svg.querySelectorAll<SVGPathElement>('.connections path')].slice(0,12), pulse=svg.querySelector<SVGPathElement>('.travel')!, nodes=[...svg.querySelectorAll<SVGCircleElement>('.nodes circle')];
-  let length=0;const stops=edges.map(e=>{const s=length;length+=e.getTotalLength();return s;});
-  const lap=length/speed, intro=.9, pause=.25, duration=intro+2*lap+pause;
-  function draw(t:number,staticView=false){svg.style.visibility=t<0?'hidden':'visible';if(t<0)return;
-    const run=t-intro, d=run<0||staticView?-1:run<=lap?run*speed:run<lap+pause?-1:Math.min(length,(run-lap-pause)*speed);
-    svg.style.opacity=String(staticView?1:Math.min(1,t*3));nodes.forEach((n,i)=>{const diff=Math.min(Math.abs(d-stops[i]),Math.abs(d-length-stops[i]));n.style.opacity=String(staticView?.85:Math.min(1,Math.max(0,t*2.5-i*.10))*(d>=0&&diff<25?1:.62));n.style.fill=d>=0&&diff<25?'#effff9':'#a2eed5';});
-    pulse.style.opacity=d<0?'0':'.95';pulse.style.strokeDasharray=`18 ${length+22}`;pulse.style.strokeDashoffset=String(18-d);
-  }return {draw,duration,lap,length};
+"use client";
+import { useId, useLayoutEffect, useRef } from 'react';
+
+// The two lower branches meet the spires in the original 1024-unit illustration.
+const points = [[673,273],[596,230],[551,161],[612,112],[691,137],[755,87],[842,116],[875,176],[824,220],[824,354],[746,258],[733,190]];
+const facets = [[1,11],[2,4],[3,5],[4,11],[5,7],[6,8],[8,11],[10,8]];
+const route = 'M673 273 L596 230 Q564 206 551 161 L612 112 L691 137 L755 87 L842 116 Q863 141 875 176 L824 220 V354 L746 258 L733 190 Z';
+const speed = (61 + Math.hypot(95,49) + Math.hypot(55,28) + 213) * 1.06 / 3.01;
+
+export function Network() {
+  const svg = useRef<SVGSVGElement>(null), id = useId();
+  useLayoutEffect(() => {
+    const el = svg.current!, path = el.querySelector('path[data-route]') as SVGPathElement;
+    const length = path.getTotalLength(), travel = length / speed;
+    const duration = (travel + .25) * 1000;
+    const pulse = el.querySelector('.travel')!.animate([
+      { strokeDashoffset: '0', opacity: 0 },
+      { strokeDashoffset: '-1', opacity: 1, offset: .01 * travel / (travel + .25) },
+      { strokeDashoffset: '-100', opacity: 1, offset: travel / (travel + .25) },
+      { strokeDashoffset: '-100', opacity: 0, offset: travel / (travel + .25) },
+      { strokeDashoffset: '-100', opacity: 0 }
+    ], { duration, iterations: Infinity });
+    const media = matchMedia('(prefers-reduced-motion: reduce)'), cover = el.closest<HTMLElement>('.cover')!;
+    const update = () => { if (media.matches || cover.style.getPropertyValue('--motion-state') !== 'running') pulse.pause(); else pulse.play(); };
+    const observer = new MutationObserver(update); observer.observe(cover, {attributes:true, attributeFilter:['style']});
+    media.addEventListener('change',update); update();
+    return () => {pulse.cancel();observer.disconnect();media.removeEventListener('change',update);};
+  }, []);
+  return <svg ref={svg} className="castle-network" style={{visibility:'visible'}} viewBox="0 0 1024 1024" aria-hidden="true" fill="none">
+    <defs><radialGradient id={id}><stop stopColor="#a7eed6" stopOpacity=".24"/><stop offset="1" stopColor="#a7eed6" stopOpacity="0"/></radialGradient></defs>
+    <g className="connections"><path d={route} data-route=""/>{facets.map(([a,b],i) => <path key={i} d={`M${points[a]} L${points[b]}`} opacity={i%3===0 ? .42 : .72} strokeDasharray={i%3===0 ? '3 5' : undefined}/>)}</g>
+    <circle cx="733" cy="190" r="29" fill={`url(#${id})`} stroke="none"/>
+    <path className="hub-ring" d="M733 177l11 6.5v13L733 203l-11-6.5v-13z"/>
+    <g className="nodes">{points.map(([x,y],i) => <g key={i} transform={`translate(${x} ${y})`}>{i===11 || i%4===0 ? <path d={i===11?'M0 -6l6 6-6 6-6-6z':'M0 -4l4 4-4 4-4-4z'}/> : <circle r={i%2===0?3.2:2.7}/>}</g>)}</g>
+    <path className="travel" d={route} pathLength="100" strokeDasharray="1.6 98.4"/>
+  </svg>;
 }

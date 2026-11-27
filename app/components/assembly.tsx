@@ -1,15 +1,28 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import {Network,networkDriver} from './network';
-import type {createWorkshop} from './workshop-renderer';
-export default function Assembly(){
- const host=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),paused=useRef(false),sync=useRef(()=>{}),[stopped,setStopped]=useState(false);
- useEffect(()=>{const figure=host.current!,cover=figure.closest<HTMLElement>('.cover')!,surface=figure.querySelector<HTMLElement>('.live-stage')!,net=networkDriver(figure.querySelector('svg.castle-network')!),media=matchMedia('(prefers-reduced-motion: reduce)');let model:ReturnType<typeof createWorkshop>|undefined,disposed=false,frame=0,last=0,visible=false,wasReduced=false,previousCycle=0,fadeIn=1;
- function animate(now:number){const dt=last?(now-last)/1000:0;last=now;if(model){const state=model.tick(dt,net.duration);if(state.cycle!==previousCycle){fadeIn=0;previousCycle=state.cycle;}fadeIn=Math.min(1,fadeIn+dt/.6);surface.style.opacity=String(state.phase==='reset'?Math.max(0,1-state.time/1.4):fadeIn);net.draw(state.phase==='lit'?state.time:state.phase==='reset'?net.duration:-1);model.render();}frame=requestAnimationFrame(animate);}
- function update(){cancelAnimationFrame(frame);last=0;const reduced=media.matches,play=visible&&!document.hidden&&!paused.current&&!reduced;cover.style.setProperty('--motion-state',play?'running':'paused');if(model&&reduced){model.staticPose();net.draw(0,true);surface.style.opacity='1';model.render();}else if(model&&wasReduced){model.reset();net.draw(-1);}wasReduced=reduced;if(play&&model)frame=requestAnimationFrame(animate);}
- sync.current=update;const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();});io.observe(cover);document.addEventListener('visibilitychange',update);media.addEventListener('change',update);update();
- import('./workshop-renderer').then(({createWorkshop})=>{if(disposed)return;model=createWorkshop(canvas.current!);model.tick(.001,net.duration);model.render();net.draw(-1);figure.dataset.ready='true';update();}).catch(()=>{if(!disposed){figure.dataset.fallback='true';net.draw(0,true);}});
- return()=>{disposed=true;cancelAnimationFrame(frame);io.disconnect();document.removeEventListener('visibilitychange',update);media.removeEventListener('change',update);model?.dispose();cover.style.removeProperty('--motion-state');};},[]);
- return <figure className="assembly" ref={host} aria-label="An ivory robot builds a miniature brick castle. A mint network lights up when the last spire is placed."><div className="scene" aria-hidden="true"><div className="poster">{['workbench','cap','cone','arm'].map((name)=><Image key={name} src={'/'+name+'.webp'} alt="" width={1024} height={1024} unoptimized />)}</div><div className="live-stage"><canvas ref={canvas}/><Network/></div></div><button type="button" className="motion-toggle" aria-label={stopped?'Resume hero animations':'Pause hero animations'} onClick={()=>{paused.current=!paused.current;setStopped(paused.current);sync.current();}}><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{stopped?<path d="M4 2l9 6-9 6z"/>:<path d="M4 2h2.5v12H4zm5.5 0H12v12H9.5z"/>}</svg></button></figure>;
+import { Network } from './network';
+
+export default function Assembly() {
+  const host = useRef<HTMLElement>(null);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const cover = host.current!.closest<HTMLElement>('.cover')!;
+    let visible = false;
+    const update = () => cover.style.setProperty('--motion-state', visible && !document.hidden && !paused ? 'running' : 'paused');
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
+    observer.observe(cover);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); };
+  }, [paused]);
+  return <figure className="assembly" ref={host} aria-label="An ivory robot beside a brick castle beneath a glowing mint network.">
+    <div className="scene" aria-hidden="true">
+      {['workbench','cap','cone','arm'].map(name => <Image key={name} src={`/${name}.webp`} alt="" width={1024} height={1024} loading="eager" unoptimized />)}
+      <Network />
+    </div>
+    <button type="button" className="motion-toggle" aria-label={paused ? 'Resume hero animations' : 'Pause hero animations'} onClick={() => setPaused(value => !value)}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={paused ? 'M4 2l9 6-9 6z' : 'M4 2h2.5v12H4zm5.5 0H12v12H9.5z'}/></svg>
+    </button>
+  </figure>;
 }

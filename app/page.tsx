@@ -20,8 +20,8 @@ export default function Home() {
               <h1>
                 <span className="sr-only">Building ideas. Solving problems. With AI.</span>
                 <span aria-hidden="true">
-                  <Wave text="Building ideas." delay={0.5} />
-                  <Wave text="Solving problems." delay={1.45} />
+                  <Wave text="Building ideas." delay={0} />
+                  <Wave text="Solving problems." delay={0} />
                   <span className="cube-line">{Array.from("With AI.", (letter, index) => (
                     <span className="letter-box" key={index} style={{ animationDelay: `${2400 + index * 24}ms` }}>
                       <span className="front-face">{letter}</span><span className="side-face">{letter}</span>

@@ -1,0 +1,7 @@
+.line { display:block; overflow:clip; width:max-content; white-space:pre; }
+.letter { position:relative; display:inline-block; }
+@media(prefers-reduced-motion:no-preference){
+ .letter::after { content:attr(data-copy); position:absolute; top:100%; left:0; }
+ .line[data-pointed=true] .letter { animation:wave 1.8s ease-in-out infinite; animation-play-state:var(--motion-state,paused); }
+}
+@keyframes wave { from { transform:none; } 36%,100% { transform:translateY(-100%); } }
