@@ -19,7 +19,9 @@ export default function Assembly() {
           />
         ))}
         <svg className="network" viewBox="0 0 1024 1024" fill="none">
-          <path d="M674 272V211L769 162L824 190V403M769 162V118" />
+          <path id="assembly-route" d="M674 272V211L769 162L824 190V403" pathLength="100" />
+          <path d="M769 162V118" />
+          <use href="#assembly-route" className="assembly-beam" />
           {[
             [674, 211],
             [769, 162],

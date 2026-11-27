@@ -17,11 +17,9 @@ export default function Home() {
                 Luis Villarreal
               </p>
               <h1>
-                Building ideas.
-                <br />
-                Solving problems.
-                <br />
-                <span>With AI.</span>
+                <span className="headline-line">Building ideas.</span>{" "}
+                <span className="headline-line">Solving problems.</span>{" "}
+                <span className="headline-line accent">With AI.</span>
               </h1>
               <p className="summary">
                 Engineering experience. Creative thinking.
