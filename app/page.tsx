@@ -1,4 +1,5 @@
 import { SignalText } from "./components/lettering";
+import Projects from "./components/projects";
 import About from "./components/about";
 import Navigation from "./components/navigation";
 import Assembly from "./components/assembly";
@@ -54,16 +55,12 @@ export default function Home() {
           </div>
         </section>
         <div className="shell">
-          {[
-            ["projects", "Projects"],
-            ["about", "About Me"],
-            ["contact", "Contact"],
-          ].map(([id, title], i) => id === 'about' ? <About key={id} /> : (
-            <section className="anchor-section" key={id} id={id} tabIndex={-1}>
-              <small>0{i + 1} /</small>
-              <h2>{title}</h2>
-            </section>
-          ))}
+          <About />
+          <Projects />
+          <section className="anchor-section" id="contact" tabIndex={-1}>
+            <small>03 /</small>
+            <h2>Contact</h2>
+          </section>
         </div>
       </main>
     </>

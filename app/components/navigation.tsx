@@ -3,8 +3,8 @@ import { SignalText } from "./lettering";
 import { useState, useRef, useEffect } from "react";
 const items = [
   ["home", "Home"],
-  ["projects", "Projects"],
   ["about", "About Me"],
+  ["projects", "Projects"],
   ["contact", "Contact"],
 ];
 export default function Navigation() {

@@ -34,7 +34,7 @@ export default function About() {
     return () => observer.disconnect();
   }, []);
   return <section id="about" aria-labelledby="about-title" className={styles.section} ref={section} tabIndex={-1}>
-    <header className={styles.header}><span className={styles.label} aria-hidden="true">02 / Profile</span><h2 id="about-title">About Me</h2></header>
+    <header className={styles.header}><span className={styles.label} aria-hidden="true">01 / Profile</span><h2 id="about-title">About Me</h2></header>
     <div className={styles.columns}>
       <figure className={styles.figure}>
         <div className={styles.photo}><Image src="/luis-villarreal.png" alt="Luis Villarreal in a dark suit and blue tie against a gray studio backdrop" fill sizes="(max-width: 720px) 88vw, (max-width: 1400px) 34vw, 460px"/></div>
