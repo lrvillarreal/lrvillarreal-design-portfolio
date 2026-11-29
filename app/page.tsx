@@ -30,14 +30,6 @@ export default function Home() {
                 <br />
                 Intelligent applications.
               </p>
-              <div className="actions flex flex-wrap gap-3">
-                <a className="primary" href="#projects">
-                  Explore Projects <span aria-hidden="true">→</span>
-                </a>
-                <a className="secondary" href="#about">
-                  About Me
-                </a>
-              </div>
             </div>
             <Assembly />
           </div>
