@@ -1,5 +1,6 @@
 "use client";
 import Image from 'next/image';
+import { SignalText } from './lettering';
 import { useState, useRef, useEffect } from "react";
 const items = [
   ["home", "Home"],
@@ -12,11 +13,17 @@ export default function Navigation({icon, detail = false}: {icon: string; detail
   const [active, setActive] = useState("home");
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const update = () => setActive(window.location.hash.slice(1) || "home");
+    if (detail) return;
+    const sections = items.map(([id]) => document.getElementById(id));
+    const update = () => {
+      const current = sections.filter(section => section && section.getBoundingClientRect().top <= window.innerHeight * 0.35).at(-1);
+      setActive(current?.id ?? 'home');
+    };
     update();
-    window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
-  }, []);
+    window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, [detail]);
   return (
     <header
       className="shell bar"
@@ -30,8 +37,9 @@ export default function Navigation({icon, detail = false}: {icon: string; detail
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <a className="logo" href={detail ? '/#home' : '#home'} aria-label="Luis Villarreal, home">
-        <Image src={icon} alt="" width={48} height={48} unoptimized className="brand-icon" style={{objectFit:'contain'}} />
+      <a className="logo" href={detail ? '/#home' : '#home'} aria-label="LV Engineering, home">
+        <Image src={icon} alt="" width={34} height={34} unoptimized className="brand-icon" style={{objectFit:'contain'}} />
+        <span className="brand-word"><SignalText text="Engineering" variant="accent" /></span>
       </a>
       <button
         type="button"

@@ -9,6 +9,8 @@
   color-scheme: dark;
 }
 html {
+  --bar-height: 52px;
+  scroll-padding-top: calc(var(--bar-height) + 8px);
   scroll-behavior: smooth;
 }
 body {
@@ -45,7 +47,7 @@ button:focus-visible {
 .cover {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--bar-height));
   background:
     radial-gradient(ellipse at 0% 55%, #29232250, transparent 42%),
     var(--background);
@@ -54,11 +56,22 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 88px;
+  height: var(--bar-height);
   flex: none;
   border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 3;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--background);
+  box-shadow: 0 0 0 100vmax var(--background);
+  clip-path: inset(0 -100vmax -1px);
+}
+.bar:has(nav[data-open="true"]) { clip-path: none; box-shadow: none; }
+.brand-word {
+  --motion-state: running;
+  font: 600 13px/1.2 var(--mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
 }
 .logo {
   font-size: 37px;
@@ -72,13 +85,13 @@ button:focus-visible {
 .site-footer img { filter: brightness(0) invert(1); }
 .footer-socials { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
 .logo { min-width: 48px; min-height: 48px; justify-content: center; }
-.brand-icon { display: block; width: 48px; height: 48px; flex: none; }
-@media (max-width: 720px) { .brand-icon { width: 40px; height: 40px; } .footer-socials { gap: 16px; } }
+.brand-icon { display: block; width: 34px; height: 34px; flex: none; }
+@media (max-width: 720px) { .footer-socials { gap: 16px; } }
 .logo-dot, .cube-line { color: var(--orange); }
 .wave-mask, .cube-line { display: block; }
 .wave-mask { white-space: pre; overflow: clip; }
 .wave-glyph { position: relative; display: inline-block; }
-.logo { display: inline-flex; align-items: baseline; }
+.logo { display: inline-flex; align-items: center; gap: 9px; }
 .logo .wave-mask { padding-right: .03em; margin-right: -.03em; }
 .cube-line { white-space: pre; }
 .letter-box, .front-face { display: inline-block; }
@@ -367,9 +380,7 @@ h2 {
   .shell {
     width: 88%;
   }
-  .bar {
-    height: 68px;
-  }
+  html { --bar-height: 48px; }
   .logo {
     font-size: 33px;
   }
@@ -387,7 +398,7 @@ h2 {
     display: none;
     position: absolute;
     right: 0;
-    top: 59px;
+    top: 100%;
     width: 190px;
     background: #20242b;
     border: 1px solid var(--line);

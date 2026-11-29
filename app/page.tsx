@@ -12,9 +12,9 @@ export default function Home() {
       <a className="skip" href="#intro">
         Skip to content
       </a>
+      <Navigation icon={siteIcon} />
       <main>
         <section id="home" className="cover">
-          <Navigation icon={siteIcon} />
           <div className="hero shell" id="intro" tabIndex={-1}>
             <div className="intro">
               <h1>
