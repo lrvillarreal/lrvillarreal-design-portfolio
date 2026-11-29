@@ -1,5 +1,6 @@
 import { SignalText } from "./components/lettering";
 import Projects from "./components/projects";
+import Contact from './components/contact';
 import About from "./components/about";
 import Navigation from "./components/navigation";
 import Assembly from "./components/assembly";
@@ -57,10 +58,7 @@ export default function Home() {
         <div className="shell">
           <About />
           <Projects />
-          <section className="anchor-section" id="contact" tabIndex={-1}>
-            <small>03 /</small>
-            <h2>Contact</h2>
-          </section>
+          <Contact recipient={process.env.VERCEL_ENV === 'production' ? process.env.FORMSUBMIT_RECIPIENT : undefined} />
         </div>
       </main>
     </>
