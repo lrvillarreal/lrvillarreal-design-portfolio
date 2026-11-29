@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Luis Villarreal — Portfolio
 
-## Getting Started
+Personal portfolio for Luis Villarreal, a mechatronics engineer exploring the intersection of engineering, data, and intelligent applications. The site presents his background, areas of focus, and selected software projects through an engineering-inspired visual design.
 
-First, run the development server:
+[View the portfolio](https://lrvillarreal-design-portfolio.vercel.app)
+
+## Current features
+
+- Responsive homepage with Home, About Me, Projects, and Contact sections, plus navigation that tracks the active section.
+- Animated robot and castle hero with a network illustration, a pause control, and support for reduced motion preferences.
+- Profile, engineering and operations background, focus areas, and tools.
+- Individual project pages with descriptions, technology stacks, engineering notes, process flows, and links to live apps and source code.
+- Screenshot galleries with an enlarged image viewer, previous/next controls, and arrow-key navigation. Project pages also support local video files.
+- Contact form with client and server validation, a honeypot field, and submission feedback. Message delivery is restricted to the configured production site.
+
+## Featured projects
+
+| Project | Description | Portfolio page |
+| --- | --- | --- |
+| Scoundrel | A one-player card dungeon built with React, TypeScript, Vite, and a service worker. | `/projects/project-01` |
+| Recipes / Kitchen Atlas | Recipe discovery with category browsing, saved favorites, and cooking instructions. Built with React, TypeScript, TanStack Query, Express, and IndexedDB. | `/projects/project-02` |
+
+These applications live in their own repositories. This repository contains the portfolio, project descriptions, and media used to showcase them.
+
+## Stack
+
+- Next.js 16.2.4 with the App Router
+- React 19.2.4 and TypeScript
+- Tailwind CSS 4, global CSS, and CSS Modules
+- Next.js Server Actions and FormSubmit for contact delivery
+- Vercel deployment
+
+Project content is maintained in source files and media folders; no database or CMS is required.
+
+## Run locally
+
+Use Node.js 20.9 or newer and npm.
 
 ```bash
+git clone https://github.com/lrvillarreal/lrvillarreal-design-portfolio.git
+cd lrvillarreal-design-portfolio
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). No environment variables are needed to browse the site locally. The contact form displays a preview notice and does not send messages on localhost or preview deployments.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm run lint` | Run ESLint. |
+| `npm run build` | Create a production build. |
+| `npm start` | Serve the production build after building. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+There is currently no automated test script in `package.json`.
 
-## Learn More
+## Update content
 
-To learn more about Next.js, take a look at the following resources:
+| Location | Contents |
+| --- | --- |
+| `app/page.tsx` | Homepage composition and hero copy. |
+| `app/components/about.tsx` | Biography, focus areas, and tools. |
+| `app/projects/catalog.ts` | Project slugs, descriptions, technologies, links, engineering notes, and process steps. |
+| `public/projects/<slug>/` | Screenshots and videos for each project. |
+| `app/projects/[slug]/page.tsx` | Shared project detail layout and metadata. |
+| `app/projects/gallery.tsx` | Screenshot gallery and image viewer. |
+| `app/portfolio.css` and `*.module.css` | Global styling and component styles. |
+| `app/layout.tsx` and `app/site-icon.ts` | Site metadata, shared layout, and icon configuration. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To add a project, add an entry to `app/projects/catalog.ts` and place its media in `public/projects/<slug>/`. The homepage and project routes use the catalog automatically.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Media files are discovered directly from that folder. Supported image formats are PNG, JPG/JPEG, WebP, and AVIF; supported video formats are WebM and MP4. An image named `cover` (for example, `cover.png`) is ordered first and used for the project card. Remaining files are sorted by filename with numeric ordering. Videos appear below the gallery with playback controls.
 
-## Deploy on Vercel
+## Contact delivery and deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Deploy as a Next.js application on Vercel using `npm run build`. A server runtime is required for the contact Server Action.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To enable message delivery, configure `FORMSUBMIT_RECIPIENT` in the Vercel production environment with the intended FormSubmit recipient. The value is read only by server code; it is not a `NEXT_PUBLIC_` variable.
+
+Delivery requires all of the following:
+
+- `VERCEL_ENV` is `production` (set by Vercel).
+- `FORMSUBMIT_RECIPIENT` is nonempty.
+- The browser and request origin match `liveOrigin` in `app/components/contact-rules.ts`, currently `https://lrvillarreal-design-portfolio.vercel.app`.
+
+When moving the site to a different domain, update `liveOrigin` to match it. Keep recipient configuration in environment settings; `.env*` files are ignored by Git.
