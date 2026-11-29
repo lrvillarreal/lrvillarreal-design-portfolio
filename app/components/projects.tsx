@@ -1,16 +1,16 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import {entries, projectMedia} from '../projects/catalog';
+import Plate from '../projects/plate';
 import s from '../projects/projects.module.css';
 
 export default async function Projects() {
   return <section className={s.section} id="projects" aria-labelledby="projects-title" tabIndex={-1}>
-    <p className={s.label}>02 / Work index</p><h2 id="projects-title">Projects</h2>
-    <div className={s.grid}>{await Promise.all(entries.map(async (entry,i)=>{
+    <p className={s.label}>02 / Selected work</p><h2 id="projects-title">Featured projects<span>.</span></h2>
+    <div className={s.grid}>{await Promise.all(entries.map(async entry=>{
       const {images} = await projectMedia(entry);
       return <Link key={entry.slug} className={s.card} href={`/projects/${entry.slug}`}>
-        {images[0] ? <Image alt="" src={images[0]} fill sizes="(max-width:680px) 90vw, 45vw"/> : <span className={s.number} aria-hidden="true">0{i+1}</span>}
-        <div className={s.caption}><div><small>Case file / 0{i+1}</small><h3>{entry.title}</h3></div><span className={s.button}>View Details <span aria-hidden="true">↗</span></span></div>
+        <Plate src={images[0]} title={entry.category} count={images.length}/>
+        <div className={s.caption}><h3>{entry.title}</h3><span>View details ↗</span></div>
       </Link>;
     }))}</div>
   </section>;

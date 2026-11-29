@@ -1,16 +1,16 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-type Entry = { slug:string; title:string; description?:string; technologies?:string[]; live?:string; code?:string };
+type Entry = { slug:string; title:string; category:string; description?:string; technologies?:string[]; live?:string; code?:string };
 export const entries: Entry[] = [
   {
     slug:'project-01',
-    title:'Scoundrel',
+    title:'Scoundrel', category:'Game systems',
     description:'A one-player card dungeon. Explore rooms, choose your encounters, and manage health and weapons to survive the expedition.',
   },
   {
     slug:'project-02',
-    title:'Recipes',
+    title:'Recipes', category:'Recipe discovery',
     description:'Kitchen Atlas brings recipes from around the world together. Explore dishes by category, save favorites, and follow ingredients and cooking instructions.',
   },
 ];
