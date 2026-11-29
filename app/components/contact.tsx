@@ -4,7 +4,8 @@ import {useState, useSyncExternalStore, type FormEvent} from 'react';
 import section from '../projects/projects.module.css';
 import s from './contact.module.css';
 import {emailPattern, liveOrigin} from './contact-rules';
-import {sendContact} from './send-contact';
+import {prepareContact} from './send-contact';
+import {deliverContact, contactFeedback} from './contact-provider';
 
 const subscribe = () => () => {};
 const isLiveOrigin = () => window.location.origin === liveOrigin;
@@ -22,9 +23,12 @@ export default function Contact({enabled}: {enabled: boolean}) {
     setPending(true);
     setFeedback('');
     try {
-      const result = await sendContact(new FormData(form));
-      setFeedback(result.text);
+      const prepared = await prepareContact(new FormData(form));
+      if (!prepared.ok) {setFeedback(prepared.text); return;}
+      const result = await deliverContact(prepared.formId, prepared.payload, liveOrigin);
+      setFeedback(contactFeedback(result));
       if (result.ok) form.reset();
+      else console.error('[contact]', {code: result.code, status: result.status});
     } catch { setFeedback('Your message could not be sent. Please try again later.'); }
     finally { setPending(false); }
   }

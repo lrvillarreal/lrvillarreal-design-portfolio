@@ -27,7 +27,7 @@ These applications live in their own repositories. This repository contains the 
 - Next.js 16.2.4 with the App Router
 - React 19.2.4 and TypeScript
 - Tailwind CSS 4, global CSS, and CSS Modules
-- Next.js Server Actions and FormSubmit for contact delivery
+- Next.js Server Actions for validation and FormSubmit browser AJAX for contact delivery
 - Vercel deployment
 
 Project content is maintained in source files and media folders; no database or CMS is required.
@@ -73,27 +73,19 @@ Media files are discovered directly from that folder. Supported image formats ar
 
 ## Contact delivery and deployment
 
-Deploy as a Next.js application on Vercel using `npm run build`. A server runtime is required for the contact Server Action.
+Deploy as a Next.js application on Vercel using `npm run build`. A server runtime is required to validate contact submissions.
 
-To enable message delivery, configure `FORMSUBMIT_RECIPIENT` in the Vercel production environment with the intended FormSubmit recipient. The value is read only by server code; it is not a `NEXT_PUBLIC_` variable.
+Configure `FORMSUBMIT_FORM_ID` for Vercel **Production** using the 32-character public form identifier from the FormSubmit activation email. Activate the form for the canonical production URL first, and redeploy after changing environment variables. This identifier is designed for browser forms; it is not an API credential. Do not put a receiving email address in this variable.
 
-Delivery requires all of the following:
+Delivery requires `VERCEL_ENV=production`, a valid form identifier, and a browser/request origin matching `liveOrigin` in `app/components/contact-rules.ts`. Local and preview forms remain disabled. No environment files or receiving email addresses are committed.
 
-- `VERCEL_ENV` is `production` (set by Vercel).
-- `FORMSUBMIT_RECIPIENT` is nonempty.
-- The browser and request origin match `liveOrigin` in `app/components/contact-rules.ts`, currently `https://lrvillarreal-design-portfolio.vercel.app`.
+The Server Action validates the fields and origin, then returns only the public form identifier and validated fields. The browser submits directly to FormSubmit's documented AJAX endpoint. Server-to-server delivery from Vercel returned HTTP 403 in production; a configured recipient and successful deploy did not fix that refusal.
 
-When moving the site to a different domain, update `liveOrigin` to match it. Keep recipient configuration in environment settings; `.env*` files are ignored by Git.
+The browser uses the form identifier to keep the recipient email private, includes the canonical `_url` and reply address, and preserves provider CAPTCHA settings. Inputs remain filled on failure, and are cleared only after explicit provider acceptance. Acceptance does not guarantee inbox placement; check Spam during setup.
 
-### Contact troubleshooting
+Client diagnostics log only an error category and HTTP status, never recipient values, visitor addresses, message contents, or raw provider responses. Configuration failures are logged on the server as `[contact]`.
 
-FormSubmit requires a one-time activation of the recipient and form. Open the activation email (including Spam) and select **Activate Form**. A successful deploy or a configured environment variable alone does not activate delivery.
-
-The server includes the canonical form URL using FormSubmit's documented `_url` field and keeps the recipient server-side. The interface distinguishes pending activation, rate limits, and timeouts. Only a positive provider acknowledgement is shown as a successful submission; this does not verify inbox delivery.
-
-For failures, search Vercel runtime logs for `[contact]`. Logs contain an error category and HTTP status, never recipient values, visitor addresses, or message content. Categories distinguish activation, origin, recipient, CAPTCHA, rate limits, provider errors, malformed responses, and connection failures.
-
-Run the isolated provider tests (Node.js 22.18 or newer, no real email sent):
+Run the isolated provider tests (Node.js 22.18 or newer; all provider responses are mocked, so no email is sent):
 
 ```bash
 node --test tests/contact-provider.test.mjs
