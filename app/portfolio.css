@@ -66,6 +66,10 @@ button:focus-visible {
   letter-spacing: -3px;
   line-height: 1;
 }
+.site-footer { border-top: 1px solid var(--line); padding-block: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 14px/1.5 monospace; color: var(--muted); }
+.site-footer a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.site-footer a:hover { color: var(--orange); }
+.site-footer img { filter: brightness(0) invert(1); }
 .logo-dot, .cube-line { color: var(--orange); }
 .wave-mask, .cube-line { display: block; }
 .wave-mask { white-space: pre; overflow: clip; }

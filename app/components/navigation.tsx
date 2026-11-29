@@ -1,5 +1,5 @@
 "use client";
-import { SignalText } from "./lettering";
+import Image from 'next/image';
 import { useState, useRef, useEffect } from "react";
 const items = [
   ["home", "Home"],
@@ -7,7 +7,7 @@ const items = [
   ["projects", "Projects"],
   ["contact", "Contact"],
 ];
-export default function Navigation() {
+export default function Navigation({icon, detail = false}: {icon: string; detail?: boolean}) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const toggle = useRef<HTMLButtonElement>(null);
@@ -30,8 +30,8 @@ export default function Navigation() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <a className="logo" href="#home" aria-label="Luis Villarreal, home">
-        <SignalText text="LV" variant="monogram" /><span className="logo-dot">.</span>
+      <a className="logo" href={detail ? '/#home' : '#home'} aria-label="Luis Villarreal, home">
+        <Image src={icon} alt="" width={40} height={40} unoptimized style={{objectFit:'contain'}} />
       </a>
       <button
         type="button"
@@ -58,8 +58,8 @@ export default function Navigation() {
         {items.map(([id, label]) => (
           <a
             key={id}
-            href={"#" + id}
-            aria-current={active === id ? "location" : undefined}
+            href={(detail ? '/#' : '#') + id}
+            aria-current={(detail ? 'projects' : active) === id ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
             <span className="sr-only">{label}</span>

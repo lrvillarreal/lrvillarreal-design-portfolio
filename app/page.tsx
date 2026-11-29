@@ -3,6 +3,7 @@ import Projects from "./components/projects";
 import Contact from './components/contact';
 import About from "./components/about";
 import Navigation from "./components/navigation";
+import {siteIcon} from './site-icon';
 import Assembly from "./components/assembly";
 
 export default function Home() {
@@ -13,7 +14,7 @@ export default function Home() {
       </a>
       <main>
         <section id="home" className="cover">
-          <Navigation />
+          <Navigation icon={siteIcon} />
           <div className="hero shell" id="intro" tabIndex={-1}>
             <div className="intro">
               <h1>
