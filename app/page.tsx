@@ -54,7 +54,7 @@ export default function Home() {
         <div className="shell">
           <About />
           <Projects />
-          <Contact recipient={process.env.VERCEL_ENV === 'production' ? process.env.FORMSUBMIT_RECIPIENT : undefined} />
+          <Contact enabled={process.env.VERCEL_ENV === 'production' && Boolean(process.env.FORMSUBMIT_RECIPIENT?.trim())} />
         </div>
       </main>
     </>
