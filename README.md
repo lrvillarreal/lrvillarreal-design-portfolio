@@ -84,3 +84,17 @@ Delivery requires all of the following:
 - The browser and request origin match `liveOrigin` in `app/components/contact-rules.ts`, currently `https://lrvillarreal-design-portfolio.vercel.app`.
 
 When moving the site to a different domain, update `liveOrigin` to match it. Keep recipient configuration in environment settings; `.env*` files are ignored by Git.
+
+### Contact troubleshooting
+
+FormSubmit requires a one-time activation of the recipient and form. Open the activation email (including Spam) and select **Activate Form**. A successful deploy or a configured environment variable alone does not activate delivery.
+
+The server includes the canonical form URL using FormSubmit's documented `_url` field and keeps the recipient server-side. The interface distinguishes pending activation, rate limits, and timeouts. Only a positive provider acknowledgement is shown as a successful submission; this does not verify inbox delivery.
+
+For failures, search Vercel runtime logs for `[contact]`. Logs contain an error category and HTTP status, never recipient values, visitor addresses, or message content. Categories distinguish activation, origin, recipient, CAPTCHA, rate limits, provider errors, malformed responses, and connection failures.
+
+Run the isolated provider tests (Node.js 22.18 or newer, no real email sent):
+
+```bash
+node --test tests/contact-provider.test.mjs
+```
