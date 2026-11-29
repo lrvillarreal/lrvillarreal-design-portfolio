@@ -18,11 +18,11 @@ export default function Home() {
           <div className="hero shell" id="intro" tabIndex={-1}>
             <div className="intro">
               <h1>
-                <span className="sr-only">Building ideas. Solving problems. With AI.</span>
+                <span className="sr-only">From field notes to prototypes and smart tools.</span>
                 <span aria-hidden="true">
-                  <SignalText text="Building ideas." />
-                  <SignalText text="Solving problems." />
-                  <SignalText text="With AI." variant="accent" />
+                  <SignalText text="From field notes" />
+                  <SignalText text="to prototypes" />
+                  <SignalText text="and smart tools." variant="accent" />
                 </span>
               </h1>
               <p className="summary">
