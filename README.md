@@ -27,7 +27,7 @@ These applications live in their own repositories. This repository contains the 
 - Next.js 16.2.4 with the App Router
 - React 19.2.4 and TypeScript
 - Tailwind CSS 4, global CSS, and CSS Modules
-- Next.js Server Actions for validation and FormSubmit browser AJAX for contact delivery
+- Next.js Server Actions for validation and FormSubmit browser POST for contact delivery
 - Vercel deployment
 
 Project content is maintained in source files and media folders; no database or CMS is required.
@@ -79,13 +79,13 @@ Configure `FORMSUBMIT_FORM_ID` for Vercel **Production** using the 32-character 
 
 Delivery requires `VERCEL_ENV=production`, a valid form identifier, and a browser/request origin matching `liveOrigin` in `app/components/contact-rules.ts`. Local and preview forms remain disabled. No environment files or receiving email addresses are committed.
 
-The Server Action validates the fields and origin, then returns only the public form identifier and validated fields. The browser submits directly to FormSubmit's documented AJAX endpoint. Server-to-server delivery from Vercel returned HTTP 403 in production; a configured recipient and successful deploy did not fix that refusal.
+The Server Action validates the fields and origin, then returns only the public form identifier and validated fields. The browser submits through FormSubmit's documented standard POST flow. FormSubmit handles verification when required and then returns the visitor to `/contact/thanks`. Server-to-server delivery from Vercel returned HTTP 403 and AJAX delivery timed out in production.
 
-The browser uses the form identifier to keep the recipient email private, includes the canonical `_url` and reply address, and preserves provider CAPTCHA settings. Inputs remain filled on failure, and are cleared only after explicit provider acceptance. Acceptance does not guarantee inbox placement; check Spam during setup.
+The browser uses the form identifier to keep the recipient email private, includes the canonical `_url` and reply address, and preserves provider CAPTCHA settings. Input validation errors are shown before leaving the page. Provider verification and submission errors are handled by FormSubmit. The thank-you page is a return destination, not an inbox-delivery receipt; check Spam during setup.
 
-Client diagnostics log only an error category and HTTP status, never recipient values, visitor addresses, message contents, or raw provider responses. Configuration failures are logged on the server as `[contact]`.
+Configuration failures are logged on the server as `[contact]`, without recipient values, visitor addresses, or message contents.
 
-Run the isolated provider tests (Node.js 22.18 or newer; all provider responses are mocked, so no email is sent):
+Run the isolated provider tests (Node.js 22.18 or newer; validation and submission configuration only; no email is sent):
 
 ```bash
 node --test tests/contact-provider.test.mjs

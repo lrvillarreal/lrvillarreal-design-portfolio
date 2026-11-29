@@ -5,7 +5,7 @@ import section from '../projects/projects.module.css';
 import s from './contact.module.css';
 import {emailPattern, liveOrigin} from './contact-rules';
 import {prepareContact} from './send-contact';
-import {deliverContact, contactFeedback} from './contact-provider';
+import {buildContactSubmission} from './contact-provider';
 
 const subscribe = () => () => {};
 const isLiveOrigin = () => window.location.origin === liveOrigin;
@@ -25,10 +25,20 @@ export default function Contact({enabled}: {enabled: boolean}) {
     try {
       const prepared = await prepareContact(new FormData(form));
       if (!prepared.ok) {setFeedback(prepared.text); return;}
-      const result = await deliverContact(prepared.formId, prepared.payload, liveOrigin);
-      setFeedback(contactFeedback(result));
-      if (result.ok) form.reset();
-      else console.error('[contact]', {code: result.code, status: result.status});
+      const submission = buildContactSubmission(prepared.formId, prepared.payload, liveOrigin);
+      const deliveryForm = document.createElement('form');
+      deliveryForm.method = 'POST';
+      deliveryForm.action = submission.action;
+      deliveryForm.hidden = true;
+      for (const [name, value] of Object.entries(submission.fields)) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        deliveryForm.append(input);
+      }
+      document.body.append(deliveryForm);
+      deliveryForm.submit();
     } catch { setFeedback('Your message could not be sent. Please try again later.'); }
     finally { setPending(false); }
   }
@@ -42,6 +52,7 @@ export default function Contact({enabled}: {enabled: boolean}) {
       <input hidden name="website" autoComplete="off" tabIndex={-1} aria-hidden="true"/>
       <button type="submit" className={s.send} disabled={!available || pending} aria-describedby={!available ? 'contact-note' : undefined}>{pending ? 'Sending…' : 'Send message'} <span aria-hidden="true">↗</span></button>
       {!available && <p id="contact-note" className={s.note}>{live ? 'Message delivery is not enabled yet.' : 'Preview only · Messages are not sent.'}</p>}
+      {available && <p className={s.note}>You may be asked to verify your submission before returning here.</p>}
       <span role="status" className={s.note}>{feedback}</span></div>
     </form></div>
   </section>;

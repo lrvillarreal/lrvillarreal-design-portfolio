@@ -8,7 +8,7 @@ const items = [
   ["projects", "Projects"],
   ["contact", "Contact"],
 ];
-export default function Navigation({icon, detail = false}: {icon: string; detail?: boolean}) {
+export default function Navigation({icon, detail = false, section = 'projects'}: {icon: string; detail?: boolean; section?: string}) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
   const toggle = useRef<HTMLButtonElement>(null);
@@ -67,7 +67,7 @@ export default function Navigation({icon, detail = false}: {icon: string; detail
           <a
             key={id}
             href={(detail ? '/#' : '#') + id}
-            aria-current={(detail ? 'projects' : active) === id ? "location" : undefined}
+            aria-current={(detail ? section : active) === id ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
             <span className="sr-only">{label}</span>

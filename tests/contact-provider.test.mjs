@@ -1,75 +1,62 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deliverContact, contactFeedback} from '../app/components/contact-provider.ts';
+import {buildContactSubmission} from '../app/components/contact-provider.ts';
+import {validateContact} from '../app/components/contact-rules.ts';
 
-const payload = {name: 'Test visitor', email: 'visitor@example.com', message: 'Synthetic contact test'};
+const id = '0123456789abcdef0123456789abcdef';
 const origin = 'https://portfolio.example.com';
-const formId = '0123456789abcdef0123456789abcdef';
-const json = (body, status = 200) => async () => Response.json(body, {status});
-const send = (request) => deliverContact(formId, payload, origin, request);
+const payload = {name: 'Test visitor', email: 'visitor@example.com', message: 'Contact test'};
+const form = (fields = {}) => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries({...payload, ...fields})) data.set(key, value);
+  return data;
+};
 
-test('submits the form URL and reply address without disabling CAPTCHA', async () => {
-  let captured;
-  const result = await send(async (url, options) => {
-    captured = {url, options};
-    return Response.json({success: 'true', message: 'Success!'});
-  });
-  assert.deepEqual(result, {ok: true});
-  assert.equal(captured.url, 'https://formsubmit.co/ajax/' + formId);
-  const body = JSON.parse(captured.options.body);
-  assert.equal(body._url, origin + '/#contact');
-  assert.equal(body._replyto, payload.email);
-  assert.equal(body.message, payload.message);
-  assert.equal(captured.options.method, 'POST');
-  assert.equal(captured.options.redirect, 'error');
-  assert.equal('_captcha' in body, false);
-  assert.equal('Origin' in captured.options.headers, false);
-  assert.equal('Referer' in captured.options.headers, false);
-  assert.equal(captured.options.credentials, 'omit');
+test('uses the documented standard POST endpoint with a public identifier', () => {
+  const submission = buildContactSubmission(id, payload, origin);
+  assert.equal(submission.action, 'https://formsubmit.co/' + id);
+  assert.equal(submission.action.includes('@'), false);
+  assert.equal(submission.fields._replyto, payload.email);
+  assert.equal(submission.fields.message, payload.message);
 });
-test('accepts boolean success', async () => assert.deepEqual(await send(json({success: true})), {ok: true}));
-test('does not mistake HTTP 200 or string false for success', async () => {
-  for (const success of [false, 'false', undefined]) {
-    assert.equal((await send(json({success, message: 'Rejected'}))).code, 'provider_rejected');
+test('returns to an absolute production thank-you URL', () => {
+  const {fields} = buildContactSubmission(id, payload, origin);
+  assert.equal(fields._next, origin + '/contact/thanks');
+  assert.equal(fields._url, origin + '/#contact');
+});
+test('preserves provider verification and does not introduce auto-replies or copies', () => {
+  const {fields} = buildContactSubmission(id, payload, origin);
+  for (const name of ['_captcha', '_cc', '_autoresponse']) assert.equal(name in fields, false);
+});
+test('rejects email addresses, path injection, and malformed form identifiers', () => {
+  for (const value of ['owner@example.com', '../test', id + '?x=1', '', 'https://example.com']) {
+    assert.throws(() => buildContactSubmission(value, payload, origin));
   }
 });
-test('reports first-use activation even on HTTP 200', async () => {
-  assert.equal((await send(json({success: 'false', message: "This form needs Activation. We've sent you an email containing an Activate Form link."}))).code, 'activation_required');
+test('rejects insecure, credentialed, or non-origin return URLs', () => {
+  for (const value of ['http://portfolio.example.com', 'https://u:p@example.com', origin + '/other', origin + '?x=1', origin + '#test']) {
+    assert.throws(() => buildContactSubmission(id, payload, value));
+  }
 });
-test('does not claim delivery for a successful activation request', async () => {
-  assert.equal((await send(json({success: 'true', message: 'Please activate your form'}))).code, 'activation_required');
+test('trims valid input without changing visitor content', () => {
+  assert.deepEqual(validateContact(form({name: ' Test visitor ', email: ' visitor@example.com ', message: ' Contact test '})), {ok: true, payload});
 });
-test('identifies missing form URL and recipient errors', async () => {
-  assert.equal((await send(json({success: 'false', message: 'Make sure you open this page through a web server'}))).code, 'origin_required');
-  assert.equal((await send(json({success: 'false', message: 'Check email address. Email address is not formatted correctly'}))).code, 'invalid_recipient');
+test('rejects invalid or excessive email input', () => {
+  for (const email of ['', 'invalid', 'a@b', 'test@example.com\r\nBcc:other@example.com', 'a'.repeat(255) + '@example.com']) {
+    assert.equal(validateContact(form({email})).ok, false);
+  }
 });
-test('preserves CAPTCHA requirements', async () => {
-  assert.equal((await send(json({success: 'false', message: 'Please complete the reCAPTCHA'}))).code, 'captcha_required');
+test('enforces name and message boundaries', () => {
+  for (const fields of [{name: ''}, {name: ' '.repeat(10)}, {name: 'a'.repeat(121)}, {message: ''}, {message: 'a'.repeat(5001)}]) {
+    assert.equal(validateContact(form(fields)).ok, false);
+  }
+  assert.equal(validateContact(form({name: 'a'.repeat(120), message: 'a'.repeat(5000)})).ok, true);
 });
-test('handles non-JSON and malformed provider responses', async () => {
-  assert.equal((await send(async () => new Response('<html>blocked</html>', {status: 403}))).code, 'invalid_response');
-  for (const body of [null, [], 'unexpected']) assert.equal((await send(json(body))).code, 'invalid_response');
+test('rejects a filled honeypot', () => {
+  assert.equal(validateContact(form({website: 'https://spam.example.com'})).ok, false);
 });
-test('handles rate limits and outages without claiming success', async () => {
-  assert.equal((await send(json({}, 429))).code, 'rate_limited');
-  assert.equal((await send(json({success: true}, 503))).code, 'provider_unavailable');
-  assert.equal((await send(json({success: true}, 403))).ok, false);
-});
-test('distinguishes timeouts and network failures', async () => {
-  assert.equal((await send(async () => {throw new DOMException('Timed out', 'TimeoutError');})).code, 'timeout');
-  assert.equal((await send(async () => {throw new TypeError('fetch failed');})).code, 'network_error');
-});
-
-test('rejects receiving email addresses instead of exposing them as form IDs', async () => {
-  let called = false;
-  const result = await deliverContact('owner@example.com', payload, origin, async () => {called = true; return Response.json({success: true});});
-  assert.equal(result.code, 'invalid_form_id');
-  assert.equal(called, false);
-});
-test('success feedback is reserved for accepted submissions', () => {
-  assert.match(contactFeedback({ok: true}), /Thank you/);
-  assert.match(contactFeedback({ok: false, code: 'activation_required'}), /awaiting activation/);
-  assert.match(contactFeedback({ok: false, code: 'timeout'}), /too long/);
-  assert.match(contactFeedback({ok: false, code: 'rate_limited'}), /wait a few minutes/);
-  assert.doesNotMatch(contactFeedback({ok: false, code: 'network_error'}), /Thank you/);
+test('rejects unexpected file values instead of serializing them', () => {
+  const data = form();
+  data.set('message', new Blob(['file']), 'message.txt');
+  assert.equal(validateContact(data).ok, false);
 });
