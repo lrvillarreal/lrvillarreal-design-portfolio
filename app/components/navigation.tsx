@@ -31,7 +31,7 @@ export default function Navigation({icon, detail = false}: {icon: string; detail
       }}
     >
       <a className="logo" href={detail ? '/#home' : '#home'} aria-label="Luis Villarreal, home">
-        <Image src={icon} alt="" width={40} height={40} unoptimized style={{objectFit:'contain'}} />
+        <Image src={icon} alt="" width={48} height={48} unoptimized className="brand-icon" style={{objectFit:'contain'}} />
       </a>
       <button
         type="button"

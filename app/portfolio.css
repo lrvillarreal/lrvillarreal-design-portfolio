@@ -66,10 +66,14 @@ button:focus-visible {
   letter-spacing: -3px;
   line-height: 1;
 }
-.site-footer { border-top: 1px solid var(--line); padding-block: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 14px/1.5 monospace; color: var(--muted); }
+.site-footer { flex-wrap: wrap; border-top: 1px solid var(--line); padding-block: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 14px/1.5 monospace; color: var(--muted); }
 .site-footer a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .site-footer a:hover { color: var(--orange); }
 .site-footer img { filter: brightness(0) invert(1); }
+.footer-socials { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+.logo { min-width: 48px; min-height: 48px; justify-content: center; }
+.brand-icon { display: block; width: 48px; height: 48px; flex: none; }
+@media (max-width: 720px) { .brand-icon { width: 40px; height: 40px; } .footer-socials { gap: 16px; } }
 .logo-dot, .cube-line { color: var(--orange); }
 .wave-mask, .cube-line { display: block; }
 .wave-mask { white-space: pre; overflow: clip; }
