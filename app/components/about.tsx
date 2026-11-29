@@ -45,7 +45,7 @@ export default function About() {
         <div className={styles.bio}>
           <p>I’m Luis Villarreal, a mechatronics engineer with more than 15 years of experience in maintenance and operations, now working at the intersection of operational and financial analysis.</p>
           <p>I enjoy understanding how systems work, connecting information, and turning complex problems into <mark>practical solutions</mark>. My focus is growing toward intelligent applications that bring together <mark>engineering, data, and AI</mark>.</p>
-          <p>Outside of work, I’m drawn to puzzles, construction sets, and video games—the same curiosity and creative thinking I bring to my projects.</p>
+          <p>Outside of work, I’m drawn to puzzles, construction sets, and video games—the same curiosity and creative thinking I bring to my projects. I love to play with my daughter pf 6 years old.</p>
         </div>
       </div>
     </div>
