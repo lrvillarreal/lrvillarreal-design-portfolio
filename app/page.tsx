@@ -16,10 +16,6 @@ export default function Home() {
           <Navigation />
           <div className="hero shell" id="intro" tabIndex={-1}>
             <div className="intro">
-              <p className="eyebrow flex items-center gap-3">
-                <span className="orange-rule" />
-                Luis Villarreal
-              </p>
               <h1>
                 <span className="sr-only">Building ideas. Solving problems. With AI.</span>
                 <span aria-hidden="true">
